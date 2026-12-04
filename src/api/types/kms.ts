@@ -1,4 +1,5 @@
 export enum EncryptionAlgorithm {
+	RSA_2048 = "RSA_2048",
 	RSA_4096 = "RSA_4096",
 	ECC_NIST_P256 = "ECC_NIST_P256",
 	AES_256_GCM = "aes-256-gcm",

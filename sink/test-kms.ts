@@ -45,6 +45,11 @@ import { EncryptionAlgorithm, KeyUsage, KmsKey } from "../src/api/types/kms";
 			encryptionAlgorithm: EncryptionAlgorithm.ECC_NIST_P256
 		},
 		{
+			name: "test-rsa-2048",
+			keyUsage: KeyUsage.SIGNING,
+			encryptionAlgorithm: EncryptionAlgorithm.RSA_2048
+		},
+		{
 			name: "test-rsa-4096",
 			keyUsage: KeyUsage.SIGNING,
 			encryptionAlgorithm: EncryptionAlgorithm.RSA_4096
