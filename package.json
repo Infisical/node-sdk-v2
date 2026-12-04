@@ -48,7 +48,7 @@
     "@smithy/protocol-http": "^5.3.8",
     "@smithy/signature-v4": "^5.3.8",
     "typescript": "^5.5.4",
-    "zod": "^3.23.8"
+    "zod": "^4.6.6"
   },
   "engines": {
     "node": ">=20"
