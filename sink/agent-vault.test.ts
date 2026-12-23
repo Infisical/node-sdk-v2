@@ -650,7 +650,7 @@ describe("agent vault typed services", () => {
 		respondWith({ session: { ...SESSION, services: [inline] } });
 		const [service] = (await agentVault.sessions.get(SESSION_ID)).services;
 		expect(service).toEqual(inline);
-		if (service.type !== "mysql") throw new Error("service was not narrowed");
+		if (service.isInline === false || service.type !== "mysql") throw new Error("service was not narrowed");
 		expect(service.database).toBe("orders");
 		expect(service.description).toBe("Orders replica");
 	});
@@ -715,7 +715,7 @@ describe("agent vault inline services", () => {
 		const created = await agentVault.sessions.create({ ...PROJECT, services });
 		expect(lastRequest().body).toEqual({ projectId: PROJECT_ID, services });
 		const [service] = created.services;
-		if (service.type !== "mcp") throw new Error("service was not narrowed");
+		if (service.isInline === false || service.type !== "mcp") throw new Error("service was not narrowed");
 		expect(service.allowedTools).toEqual(["read_wiki_structure"]);
 	});
 
@@ -723,6 +723,29 @@ describe("agent vault inline services", () => {
 		respondWith({ session: { ...CREATED_SESSION, services: [INLINE_SERVICE] } });
 		await agentVault.sessions.create({ ...PROJECT, accessBundle: "release", services: [INLINE_SERVICE_INPUT] });
 		expect(lastRequest().body).toEqual({ projectId: PROJECT_ID, accessBundle: "release", services: [INLINE_SERVICE_INPUT] });
+	});
+
+	it("create sends the project's services by name and reads them back", async () => {
+		const projectService = {
+			id: SERVICE_ID,
+			name: "github",
+			description: null,
+			type: "http",
+			hostPattern: "api.github.com",
+			isInline: false
+		};
+		respondWith({ session: { ...CREATED_SESSION, accessBundle: null, services: [projectService] } });
+		const created = await agentVault.sessions.create({ ...PROJECT, services: ["github"], ttl: "20m" });
+		expect(lastRequest().body).toEqual({ projectId: PROJECT_ID, services: ["github"], ttl: "20m" });
+		const [service] = created.services;
+		if (service.isInline !== false) throw new Error("service was not narrowed");
+		expect(service.hostPattern).toBe("api.github.com");
+	});
+
+	it("create sends service names beside a service of the session's own", async () => {
+		respondWith({ session: { ...CREATED_SESSION, accessBundle: null } });
+		await agentVault.sessions.create({ ...PROJECT, services: ["github", INLINE_SERVICE_INPUT] });
+		expect(lastRequest().body).toEqual({ projectId: PROJECT_ID, services: ["github", INLINE_SERVICE_INPUT] });
 	});
 
 	it("create sends an empty access bundle name, so the server rejects it instead of dropping it", async () => {

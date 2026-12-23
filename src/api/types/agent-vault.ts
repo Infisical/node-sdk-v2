@@ -368,6 +368,24 @@ export type AgentVaultInlineService =
 	| AgentVaultInlineDatabaseService
 	| AgentVaultInlineSshService;
 
+/** One of the project's services that a session lists by name, as Infisical returns it. */
+export interface AgentVaultSessionProjectService {
+	id: string;
+	name: string;
+	description: string | null;
+	type: AgentVaultServiceType;
+	/** The host the service covers, or null for a service without one, such as a database. */
+	hostPattern: string | null;
+	isInline: false;
+}
+
+/**
+ * A service a session carries: one of the project's services that it lists by name (`isInline` is false), or one
+ * sent with the session (`isInline` is true, or undefined from an Infisical version that doesn't return it). Check
+ * `isInline` before narrowing on `type`, because a project service has only the fields every service shares.
+ */
+export type AgentVaultSessionService = AgentVaultSessionProjectService | (AgentVaultInlineService & { isInline?: true });
+
 export interface AgentVaultSession {
 	id: string;
 	label: string | null;
@@ -381,8 +399,8 @@ export interface AgentVaultSession {
 	createdAt: string;
 	/** The access bundle the session carries, or null if it carries only inline services. */
 	accessBundle: AgentVaultSessionAccessBundle | null;
-	/** The services sent with the session when it was created, without their secrets. Empty if it carries only an access bundle. */
-	services: AgentVaultInlineService[];
+	/** The services the session lists by name or was sent with, without their secrets. Empty if it carries only an access bundle. */
+	services: AgentVaultSessionService[];
 	/** The session's metadata as key-value pairs, such as { runId: "8812" }. Empty if it has none. */
 	metadata: Record<string, string>;
 }
@@ -400,8 +418,8 @@ export interface CreatedAgentVaultSession {
 	createdAt: string;
 	/** The access bundle the session carries, or null if it carries only inline services. */
 	accessBundle: AgentVaultSessionAccessBundle | null;
-	/** The services sent with the session, without their secrets. Empty if it carries only an access bundle. */
-	services: AgentVaultInlineService[];
+	/** The services the session lists by name or was sent with, without their secrets. Empty if it carries only an access bundle. */
+	services: AgentVaultSessionService[];
 	/** The session's metadata as key-value pairs. Empty if it has none. */
 	metadata: Record<string, string>;
 }
@@ -743,7 +761,7 @@ export interface ListAgentVaultSessionsRequest {
 export interface CreateAgentVaultSessionRequest {
 	projectId: string;
 	accessBundle?: string;
-	services?: AgentVaultInlineServiceInput[];
+	services?: (string | AgentVaultInlineServiceInput)[];
 	ttl?: string;
 	label?: string;
 	metadata?: Record<string, string>;
@@ -892,12 +910,16 @@ export type CreateAgentVaultSessionOptions = {
 	/** The name of the access bundle the session carries. Pass accessBundle, services, or both. */
 	accessBundle?: string;
 	/**
-	 * Services the session carries itself, instead of or beside its access bundle's: up to 20. Only Agent Vault admins
-	 * can send them. Each has the same fields as a service in an access bundle, except that its name is optional for
-	 * HTTP and MCP services (database and SSH services need one), its values can't use variables, and it can't use
-	 * OAuth or member-provided values.
+	 * Services the session carries, instead of or beside its access bundle's. Each entry is either the name of one of
+	 * the project's services, such as "github", or a service of the session's own. Pass accessBundle, services, or both.
+	 *
+	 * You can list up to 50 of the project's services that you're granted, directly or through an access bundle.
+	 *
+	 * Only Agent Vault admins can send services of the session's own, up to 30. Each has the same fields as a service
+	 * in an access bundle, except that its name is optional for HTTP and MCP services (database and SSH services need
+	 * one), its values can't use variables, and it can't use OAuth or member-provided values.
 	 */
-	services?: AgentVaultInlineServiceInput[];
+	services?: (string | AgentVaultInlineServiceInput)[];
 	/** How long the session lasts: a duration such as "30m", "8h" or "7d" (at least 1m), or "never". Defaults to "7d", or to "1h" for a session on behalf of a user. */
 	ttl?: string;
 	/** A short description of what the session is for, such as "nightly deploy". Up to 128 characters, without line breaks, tabs, or invisible characters. */
