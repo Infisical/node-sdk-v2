@@ -2,7 +2,7 @@ import { AgentVaultApi } from "../api/endpoints/agent-vault";
 import {
 	AddAgentVaultDelegationSubjectsOptions,
 	AgentVaultProjectOptions,
-	AgentVaultInlineService,
+	AgentVaultSessionService,
 	AgentVaultSessionScope,
 	AgentVaultTrafficPolicy,
 	CreateAgentVaultAccessBundleOptions,
@@ -59,8 +59,8 @@ const viewProxy = <T extends { trafficPolicy?: AgentVaultTrafficPolicy }>(proxy:
 		? { ...proxy, trafficPolicy: AgentVaultTrafficPolicy.ServiceHosts }
 		: proxy;
 
-/** Gives a session from an Infisical version without inline services an empty list of them, rather than none. */
-const withServices = <T extends { services: AgentVaultInlineService[] }>(session: T): T =>
+/** Gives a session from an Infisical version without session services an empty list of them, rather than none. */
+const withServices = <T extends { services: AgentVaultSessionService[] }>(session: T): T =>
 	session.services ? session : { ...session, services: [] };
 
 /** The API names a user by email address or by ID, not both. */
