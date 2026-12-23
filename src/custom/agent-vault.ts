@@ -199,10 +199,10 @@ export default class AgentVaultClient {
 			}),
 
 		/**
-		 * Creates an Agent Vault session with an access bundle you can reach, services of its own, or both, for yourself
-		 * or, as a machine identity with a delegation, on behalf of a user.
+		 * Creates an Agent Vault session with an access bundle you can reach, the project's services by name, services of
+		 * its own, or any of them, for yourself or, as a machine identity with a delegation, on behalf of a user.
 		 *
-		 * Only Agent Vault admins can send services with a session. On behalf of a user, that's your machine identity:
+		 * Only Agent Vault admins can send services of the session's own. On behalf of a user, that's your machine identity:
 		 * the user doesn't need the Admin role, and the services don't use the user's personal values.
 		 *
 		 * To start a session on behalf of a user, you must be a machine identity whose delegation covers the user. The
